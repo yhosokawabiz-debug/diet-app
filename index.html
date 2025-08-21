@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ダイエット管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            margin-top: 10px;
+            padding: 3px;
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 8px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .nav-tab.active {
+            background: white;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .content {
+            padding: 15px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .setup-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .setup-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #0056b3;
+        }
+        
+        .current-weight {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .current-weight .weight {
+            font-size: 28px;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .current-weight .label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .progress-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .progress-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #007bff;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #007bff);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .input-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .input-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .weight-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+        }
+        
+        .weight-input {
+            flex: 1;
+        }
+        
+        .weight-input input {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .record-btn {
+            background: #28a745;
+            padding: 10px 20px;
+        }
+        
+        .record-btn:hover {
+            background: #1e7e34;
+        }
+        
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .history-date {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .history-weight {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .detail-value {
+            font-weight: bold;
+        }
+        
+        .positive {
+            color: #28a745;
+        }
+        
+        .negative {
+            color: #dc3545;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 3px solid #28a745;
+        }
+        
+        @media (max-width: 375px) {
+            .container {
+                margin: 0;
+            }
+            
+            .header {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 16px;
+            }
+            
+            .content {
+                padding: 10px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ダイエット管理</h1>
+            
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="showTab('progress')">進捗</div>
+                <div class="nav-tab" onclick="showTab('input')">記録</div>
+                <div class="nav-tab" onclick="showTab('history')">履歴</div>
+                <div class="nav-tab" onclick="showTab('setup')">設定</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 初期設定タブ -->
+            <div id="setup-tab" class="tab-content">
+                <div class="setup-section">
+                    <h3>ダイエット設定</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">現在の体重 (kg)</label>
+                        <input type="number" class="form-input" id="start-weight" step="0.1" placeholder="65.0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">目標体重 (kg)</label>
+                        <input type="number" class="form-input" id="target-weight" step="0.1" placeholder="55.0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">目標期日</label>
+                        <input type="date" class="form-input" id="target-date">
+                    </div>
+                    
+                    <button class="btn" onclick="saveSettings()">設定を保存</button>
+                </div>
+            </div>
+
+            <!-- 進捗タブ -->
+            <div id="progress-tab" class="tab-content active">
+                <div id="no-settings" style="text-align: center; padding: 50px 20px; display: none;">
+                    <h3>まずは設定をしましょう</h3>
+                    <p style="margin: 20px 0; color: #666;">「設定」タブから目標を設定してください</p>
+                </div>
+
+                <div id="progress-content" style="display: none;">
+                    <div class="current-weight">
+                        <span class="weight" id="current-weight">--</span>
+                        <div class="label">現在の体重</div>
+                    </div>
+
+                    <div class="progress-card">
+                        <div class="progress-title">進捗状況</div>
+                        
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-bar">0%</div>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-value" id="weight-loss">--</span>
+                                <div class="stat-label">減量済み (kg)</div>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="remaining-weight">--</span>
+                                <div class="stat-label">目標まで (kg)</div>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="days-elapsed">--</span>
+                                <div class="stat-label">経過日数</div>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="remaining-days">--</span>
+                                <div class="stat-label">残り日数</div>
+                            </div>
+                        </div>
+
+                        <div id="details">
+                            <div class="detail-row">
+                                <span class="detail-label">1日平均減量</span>
+                                <span class="detail-value" id="avg-daily-loss">-- g</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">想定最終体重</span>
+                                <span class="detail-value" id="projected-weight">-- kg</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">目標との差</span>
+                                <span class="detail-value" id="projected-gap">-- kg</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">必要な日割減量</span>
+                                <span class="detail-value" id="required-daily-loss">-- g</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 記録タブ -->
+            <div id="input-tab" class="tab-content">
+                <div class="input-section">
+                    <div class="input-title">今日の体重を記録</div>
+                    
+                    <div class="weight-input-group">
+                        <div class="weight-input">
+                            <input type="number" class="form-input" id="today-weight" step="0.1" placeholder="体重">
+                        </div>
+                        <button class="btn record-btn" onclick="recordWeight()" style="width: auto;">記録</button>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 15px;">
+                        <input type="text" class="form-input" id="weight-memo" placeholder="メモ (任意)">
+                    </div>
+                </div>
+
+                <div id="record-success" class="success-message" style="display: none;">
+                    体重が記録されました！
+                </div>
+            </div>
+
+            <!-- 履歴タブ -->
+            <div id="history-tab" class="tab-content">
+                <div class="input-section">
+                    <div class="input-title">測定履歴</div>
+                    <div id="history-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let settings = {};
+        let records = [];
+
+        // ページ読み込み時
+        window.onload = function() {
+            loadData();
+            updateDisplay();
+            
+            // デフォルト日付を3ヶ月後に設定
+            const targetDate = new Date();
+            targetDate.setMonth(targetDate.getMonth() + 3);
+            document.getElementById('target-date').value = targetDate.toISOString().split('T')[0];
+        };
+
+        // データの読み込み
+        function loadData() {
+            const savedSettings = localStorage.getItem('dietSettings');
+            const savedRecords = localStorage.getItem('dietRecords');
+            
+            if (savedSettings) {
+                settings = JSON.parse(savedSettings);
+                document.getElementById('start-weight').value = settings.startWeight;
+                document.getElementById('target-weight').value = settings.targetWeight;
+                document.getElementById('target-date').value = settings.targetDate;
+            }
+            
+            if (savedRecords) {
+                records = JSON.parse(savedRecords);
+            }
+        }
+
+        // 設定保存
+        function saveSettings() {
+            const startWeight = parseFloat(document.getElementById('start-weight').value);
+            const targetWeight = parseFloat(document.getElementById('target-weight').value);
+            const targetDate = document.getElementById('target-date').value;
+
+            if (!startWeight || !targetWeight || !targetDate) {
+                alert('すべての項目を入力してください');
+                return;
+            }
+
+            if (startWeight <= targetWeight) {
+                alert('目標体重は現在の体重より小さく設定してください');
+                return;
+            }
+
+            settings = {
+                startWeight: startWeight,
+                targetWeight: targetWeight,
+                targetDate: targetDate
+            };
+
+            localStorage.setItem('dietSettings', JSON.stringify(settings));
+            alert('設定が保存されました！');
+            updateDisplay();
+            showTab('progress');
+        }
+
+        // 体重記録
+        function recordWeight() {
+            const weight = parseFloat(document.getElementById('today-weight').value);
+            const memo = document.getElementById('weight-memo').value;
+
+            if (!weight) {
+                alert('体重を入力してください');
+                return;
+            }
+
+            const record = {
+                date: new Date().toISOString().split('T')[0],
+                timestamp: new Date().toISOString(),
+                weight: weight,
+                memo: memo
+            };
+
+            // 同じ日の記録があれば更新、なければ追加
+            const existingIndex = records.findIndex(r => r.date === record.date);
+            if (existingIndex >= 0) {
+                records[existingIndex] = record;
+            } else {
+                records.push(record);
+            }
+
+            // 日付順にソート
+            records.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+            localStorage.setItem('dietRecords', JSON.stringify(records));
+            
+            document.getElementById('today-weight').value = '';
+            document.getElementById('weight-memo').value = '';
+            
+            document.getElementById('record-success').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('record-success').style.display = 'none';
+            }, 3000);
+
+            updateDisplay();
+        }
+
+        // 進捗計算
+        function calculateProgress() {
+            if (!settings.startWeight || records.length === 0) return null;
+
+            const currentWeight = records[records.length - 1].weight;
+            const startDate = new Date(records[0].timestamp);
+            const endDate = new Date(settings.targetDate);
+            const currentDate = new Date();
+
+            const weightLoss = settings.startWeight - currentWeight;
+            const remainingWeight = currentWeight - settings.targetWeight;
+            const daysElapsed = Math.floor((currentDate - startDate) / (1000 * 60 * 60 * 24));
+            const remainingDays = Math.floor((endDate - currentDate) / (1000 * 60 * 60 * 24));
+            
+            const avgDailyLoss = daysElapsed > 0 ? weightLoss / daysElapsed : 0;
+            const projectedWeight = currentWeight - (avgDailyLoss * remainingDays);
+            const projectedGap = projectedWeight - settings.targetWeight;
+            const requiredDailyLoss = remainingDays > 0 ? remainingWeight / remainingDays : 0;
+
+            return {
+                currentWeight,
+                weightLoss,
+                remainingWeight,
+                daysElapsed,
+                remainingDays,
+                avgDailyLoss,
+                projectedWeight,
+                projectedGap,
+                requiredDailyLoss
+            };
+        }
+
+        // 表示更新
+        function updateDisplay() {
+            if (!settings.startWeight) {
+                document.getElementById('no-settings').style.display = 'block';
+                document.getElementById('progress-content').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('no-settings').style.display = 'none';
+            document.getElementById('progress-content').style.display = 'block';
+
+            const progress = calculateProgress();
+            if (!progress) return;
+
+            // 現在の体重
+            document.getElementById('current-weight').textContent = progress.currentWeight.toFixed(1) + ' kg';
+
+            // 進捗バー
+            const totalLoss = settings.startWeight - settings.targetWeight;
+            const progressPercent = totalLoss > 0 ? Math.min(100, (progress.weightLoss / totalLoss) * 100) : 0;
+            document.getElementById('progress-bar').style.width = progressPercent + '%';
+            document.getElementById('progress-bar').textContent = progressPercent.toFixed(0) + '%';
+
+            // 統計
+            document.getElementById('weight-loss').textContent = progress.weightLoss.toFixed(1);
+            document.getElementById('remaining-weight').textContent = Math.max(0, progress.remainingWeight).toFixed(1);
+            document.getElementById('days-elapsed').textContent = progress.daysElapsed;
+            document.getElementById('remaining-days').textContent = Math.max(0, progress.remainingDays);
+
+            // 詳細
+            document.getElementById('avg-daily-loss').textContent = (progress.avgDailyLoss * 1000).toFixed(0) + ' g';
+            document.getElementById('projected-weight').textContent = progress.projectedWeight.toFixed(1) + ' kg';
+            
+            const gapElement = document.getElementById('projected-gap');
+            gapElement.textContent = (progress.projectedGap > 0 ? '+' : '') + progress.projectedGap.toFixed(1) + ' kg';
+            gapElement.className = 'detail-value ' + (progress.projectedGap > 0 ? 'negative' : 'positive');
+            
+            const requiredElement = document.getElementById('required-daily-loss');
+            requiredElement.textContent = (progress.requiredDailyLoss * 1000).toFixed(0) + ' g';
+            requiredElement.className = 'detail-value ' + (progress.requiredDailyLoss * 1000 > progress.avgDailyLoss * 1000 ? 'negative' : 'positive');
+
+            // 履歴表示
+            updateHistory();
+        }
+
+        // 履歴表示
+        function updateHistory() {
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = '';
+
+            if (records.length === 0) {
+                historyList.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">まだ記録がありません</div>';
+                return;
+            }
+
+            // 新しい順で表示
+            const sortedRecords = records.slice().reverse();
+            
+            sortedRecords.forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                
+                const date = new Date(record.timestamp);
+                const dateStr = (date.getMonth() + 1) + '/' + date.getDate();
+                
+                item.innerHTML = `
+                    <div>
+                        <div class="history-date">${dateStr}</div>
+                        ${record.memo ? `<div style="font-size: 11px; color: #999;">${record.memo}</div>` : ''}
+                    </div>
+                    <div class="history-weight">${record.weight.toFixed(1)} kg</div>
+                `;
+                
+                historyList.appendChild(item);
+            });
+        }
+
+        // タブ切り替え
+        function showTab(tabName) {
+            // タブボタンの状態更新
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // タブコンテンツの表示切り替え
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            if (tabName === 'history') {
+                updateHistory();
+            }
+        }
+    </script>
+</body>
+</html>
